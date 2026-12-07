@@ -1,4 +1,5 @@
 using Api.Dtos;
+using Api.Dtos.RepairOrders;
 using Api.Modules.Errors;
 using Application.Common.Interfaces.Queries;
 using Application.RepairOrders.Commands;
@@ -94,25 +95,23 @@ public class RepairOrdersController(
 
     [HttpPost("filter")]
     public async Task<ActionResult<IReadOnlyList<RepairOrderDto>>> Filter(
-    [FromBody] SearchRepairOrderDto dto,
-    CancellationToken cancellationToken)
+        [FromBody] SearchRepairOrderDto dto,
+        CancellationToken cancellationToken)
     {
-        var query = new FilterRepairOrdersQuery(
-            dto.TicketNumber,
-            dto.ProblemDescription,
-            dto.ClientId,
+        var orders = await repairOrderQueries.Filter(
+            dto.OrderNumber,
+            dto.DeviceModel,
             dto.DeviceId,
             dto.TechnicianId,
-            dto.Status,
-            dto.IsWarranty,
             dto.CostFrom,
             dto.CostTo,
-            dto.AcceptedAtFrom,
-            dto.AcceptedAtTo,
+            dto.IsUrgent,
+            dto.Status,
+            dto.CompletionDateFrom,
+            dto.CompletionDateTo,
             dto.CreatedAtFrom,
-            dto.CreatedAtTo);
-
-        var orders = await _sender.Send(query, cancellationToken);
+            dto.CreatedAtTo,
+            cancellationToken);
 
         return Ok(orders.Select(RepairOrderDto.FromDomainModel).ToList());
     }

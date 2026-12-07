@@ -52,43 +52,33 @@ public class RepairOrderRepository(ApplicationDbContext context) : IRepairOrderR
     }
 
     public async Task<IReadOnlyList<RepairOrder>> Filter(
-    string? ticketNumber,
-    string? problemDescription,
-    Guid? clientId,
-    Guid? deviceId,
-    Guid? technicianId,
-    RepairStatus? status,
-    bool? isWarranty,
-    decimal? costFrom,
-    decimal? costTo,
-    DateTime? acceptedAtFrom,
-    DateTime? acceptedAtTo,
-    DateTime? createdAtFrom,
-    DateTime? createdAtTo,
-    CancellationToken cancellationToken)
+        string? orderNumber,
+        string? deviceModel,
+        Guid? deviceId,
+        Guid? technicianId,
+        decimal? costFrom,
+        decimal? costTo,
+        bool? isUrgent,
+        RepairStatus? status,
+        DateTime? completionDateFrom,
+        DateTime? completionDateTo,
+        DateTime? createdAtFrom,
+        DateTime? createdAtTo,
+        CancellationToken cancellationToken)
     {
-        IQueryable<RepairOrder> query = _context.RepairOrders.AsNoTracking();
+        IQueryable<RepairOrder> query = context.RepairOrders.AsNoTracking();
 
-        if (!string.IsNullOrWhiteSpace(ticketNumber))
-            query = query.Where(x => EF.Functions.ILike(x.TicketNumber, $"%{ticketNumber}%"));
+        if (!string.IsNullOrWhiteSpace(orderNumber))
+            query = query.Where(x => EF.Functions.ILike(x.OrderNumber, $"%{orderNumber}%"));
 
-        if (!string.IsNullOrWhiteSpace(problemDescription))
-            query = query.Where(x => EF.Functions.ILike(x.ProblemDescription, $"%{problemDescription}%"));
-
-        if (clientId.HasValue)
-            query = query.Where(x => x.ClientId == new ClientId(clientId.Value));
+        if (!string.IsNullOrWhiteSpace(deviceModel))
+            query = query.Where(x => EF.Functions.ILike(x.DeviceModel, $"%{deviceModel}%"));
 
         if (deviceId.HasValue)
-            query = query.Where(x => x.DeviceId == new DeviceId(deviceId.Value));
+            query = query.Where(x => x.DeviceId == deviceId.Value);
 
         if (technicianId.HasValue)
-            query = query.Where(x => x.TechnicianId == new TechnicianId(technicianId.Value));
-
-        if (status.HasValue)
-            query = query.Where(x => x.Status == status.Value);
-
-        if (isWarranty.HasValue)
-            query = query.Where(x => x.IsWarranty == isWarranty.Value);
+            query = query.Where(x => x.TechnicianId == technicianId.Value);
 
         if (costFrom.HasValue)
             query = query.Where(x => x.EstimatedCost >= costFrom.Value);
@@ -96,11 +86,17 @@ public class RepairOrderRepository(ApplicationDbContext context) : IRepairOrderR
         if (costTo.HasValue)
             query = query.Where(x => x.EstimatedCost <= costTo.Value);
 
-        if (acceptedAtFrom.HasValue)
-            query = query.Where(x => x.AcceptedAt >= acceptedAtFrom.Value);
+        if (isUrgent.HasValue)
+            query = query.Where(x => x.IsUrgent == isUrgent.Value);
 
-        if (acceptedAtTo.HasValue)
-            query = query.Where(x => x.AcceptedAt <= acceptedAtTo.Value);
+        if (status.HasValue)
+            query = query.Where(x => x.Status == status.Value);
+
+        if (completionDateFrom.HasValue)
+            query = query.Where(x => x.EstimatedCompletionDate >= completionDateFrom.Value);
+
+        if (completionDateTo.HasValue)
+            query = query.Where(x => x.EstimatedCompletionDate <= completionDateTo.Value);
 
         if (createdAtFrom.HasValue)
             query = query.Where(x => x.CreatedAt >= createdAtFrom.Value);

@@ -1,45 +1,25 @@
-using Application.Common.Interfaces.Repositories;
 using Domain.RepairOrders;
-using MediatR;
+using LanguageExt;
 
-namespace Application.RepairOrders.Queries;
+namespace Application.Common.Interfaces.Queries;
 
-public record FilterRepairOrdersQuery(
-    string? TicketNumber,
-    string? ProblemDescription,
-    Guid? ClientId,
-    Guid? DeviceId,
-    Guid? TechnicianId,
-    RepairStatus? Status,
-    bool? IsWarranty,
-    decimal? CostFrom,
-    decimal? CostTo,
-    DateTime? AcceptedAtFrom,
-    DateTime? AcceptedAtTo,
-    DateTime? CreatedAtFrom,
-    DateTime? CreatedAtTo) : IRequest<IReadOnlyList<RepairOrder>>;
-
-public class FilterRepairOrdersQueryHandler(IRepairOrderRepository repository)
-    : IRequestHandler<FilterRepairOrdersQuery, IReadOnlyList<RepairOrder>>
+public interface IRepairOrderQueries
 {
-    public async Task<IReadOnlyList<RepairOrder>> Handle(
-        FilterRepairOrdersQuery request,
-        CancellationToken cancellationToken)
-    {
-        return await repository.Filter(
-            request.TicketNumber,
-            request.ProblemDescription,
-            request.ClientId,
-            request.DeviceId,
-            request.TechnicianId,
-            request.Status,
-            request.IsWarranty,
-            request.CostFrom,
-            request.CostTo,
-            request.AcceptedAtFrom,
-            request.AcceptedAtTo,
-            request.CreatedAtFrom,
-            request.CreatedAtTo,
-            cancellationToken);
-    }
+    Task<IReadOnlyList<RepairOrder>> GetAll(CancellationToken cancellationToken);
+    Task<Option<RepairOrder>> GetById(RepairOrderId id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<RepairOrder>> Filter(
+        string? orderNumber,
+        string? deviceModel,
+        Guid? deviceId,
+        Guid? technicianId,
+        decimal? costFrom,
+        decimal? costTo,
+        bool? isUrgent,
+        RepairStatus? status,
+        DateTime? completionDateFrom,
+        DateTime? completionDateTo,
+        DateTime? createdAtFrom,
+        DateTime? createdAtTo,
+        CancellationToken cancellationToken);
 }
