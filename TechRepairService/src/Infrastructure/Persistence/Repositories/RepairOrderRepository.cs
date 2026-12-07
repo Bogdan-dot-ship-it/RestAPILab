@@ -50,4 +50,64 @@ public class RepairOrderRepository(ApplicationDbContext context) : IRepairOrderR
         context.RepairOrders.Remove(repairOrder);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<RepairOrder>> Filter(
+    string? ticketNumber,
+    string? problemDescription,
+    Guid? clientId,
+    Guid? deviceId,
+    Guid? technicianId,
+    RepairStatus? status,
+    bool? isWarranty,
+    decimal? costFrom,
+    decimal? costTo,
+    DateTime? acceptedAtFrom,
+    DateTime? acceptedAtTo,
+    DateTime? createdAtFrom,
+    DateTime? createdAtTo,
+    CancellationToken cancellationToken)
+    {
+        IQueryable<RepairOrder> query = _context.RepairOrders.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(ticketNumber))
+            query = query.Where(x => EF.Functions.ILike(x.TicketNumber, $"%{ticketNumber}%"));
+
+        if (!string.IsNullOrWhiteSpace(problemDescription))
+            query = query.Where(x => EF.Functions.ILike(x.ProblemDescription, $"%{problemDescription}%"));
+
+        if (clientId.HasValue)
+            query = query.Where(x => x.ClientId == new ClientId(clientId.Value));
+
+        if (deviceId.HasValue)
+            query = query.Where(x => x.DeviceId == new DeviceId(deviceId.Value));
+
+        if (technicianId.HasValue)
+            query = query.Where(x => x.TechnicianId == new TechnicianId(technicianId.Value));
+
+        if (status.HasValue)
+            query = query.Where(x => x.Status == status.Value);
+
+        if (isWarranty.HasValue)
+            query = query.Where(x => x.IsWarranty == isWarranty.Value);
+
+        if (costFrom.HasValue)
+            query = query.Where(x => x.EstimatedCost >= costFrom.Value);
+
+        if (costTo.HasValue)
+            query = query.Where(x => x.EstimatedCost <= costTo.Value);
+
+        if (acceptedAtFrom.HasValue)
+            query = query.Where(x => x.AcceptedAt >= acceptedAtFrom.Value);
+
+        if (acceptedAtTo.HasValue)
+            query = query.Where(x => x.AcceptedAt <= acceptedAtTo.Value);
+
+        if (createdAtFrom.HasValue)
+            query = query.Where(x => x.CreatedAt >= createdAtFrom.Value);
+
+        if (createdAtTo.HasValue)
+            query = query.Where(x => x.CreatedAt <= createdAtTo.Value);
+
+        return await query.ToListAsync(cancellationToken);
+    }
 }

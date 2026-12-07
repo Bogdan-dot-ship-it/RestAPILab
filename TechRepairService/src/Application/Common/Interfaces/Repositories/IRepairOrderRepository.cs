@@ -10,4 +10,19 @@ public interface IRepairOrderRepository
     Task<RepairOrder> Add(RepairOrder repairOrder, CancellationToken cancellationToken);
     Task<RepairOrder> Update(RepairOrder repairOrder, CancellationToken cancellationToken);
     Task Delete(RepairOrder repairOrder, CancellationToken cancellationToken);
+    Task<IReadOnlyList<RepairOrder>> Filter(
+    string? ticketNumber,
+    string? problemDescription,
+    Guid? clientId,
+    Guid? deviceId,
+    Guid? technicianId,
+    RepairStatus? status,
+    bool? isWarranty,
+    decimal? costFrom,
+    decimal? costTo,
+    DateTime? acceptedAtFrom,
+    DateTime? acceptedAtTo,
+    DateTime? createdAtFrom,
+    DateTime? createdAtTo,
+    CancellationToken cancellationToken);
 }

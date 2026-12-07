@@ -91,4 +91,29 @@ public class RepairOrdersController(
             _ => NoContent(),
             e => e.ToObjectResult());
     }
+
+    [HttpPost("filter")]
+    public async Task<ActionResult<IReadOnlyList<RepairOrderDto>>> Filter(
+    [FromBody] SearchRepairOrderDto dto,
+    CancellationToken cancellationToken)
+    {
+        var query = new FilterRepairOrdersQuery(
+            dto.TicketNumber,
+            dto.ProblemDescription,
+            dto.ClientId,
+            dto.DeviceId,
+            dto.TechnicianId,
+            dto.Status,
+            dto.IsWarranty,
+            dto.CostFrom,
+            dto.CostTo,
+            dto.AcceptedAtFrom,
+            dto.AcceptedAtTo,
+            dto.CreatedAtFrom,
+            dto.CreatedAtTo);
+
+        var orders = await _sender.Send(query, cancellationToken);
+
+        return Ok(orders.Select(RepairOrderDto.FromDomainModel).ToList());
+    }
 }
