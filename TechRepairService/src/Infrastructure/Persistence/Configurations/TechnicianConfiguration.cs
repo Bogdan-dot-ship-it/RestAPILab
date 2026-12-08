@@ -10,24 +10,23 @@ public class TechnicianConfiguration : IEntityTypeConfiguration<Technician>
     {
         builder.HasKey(x => x.Id);
 
+        builder.Property(x => x.Id)
+            .HasConversion(x => x.Value, x => new TechnicianId(x));
+
         builder.Property(x => x.FullName)
             .HasColumnType("varchar(150)")
             .IsRequired();
 
         builder.Property(x => x.Specialization)
-            .HasColumnType("varchar(100)")
+            .HasColumnType("varchar(150)")
             .IsRequired();
 
         builder.Property(x => x.Phone)
-            .HasColumnType("varchar(20)")
+            .HasColumnType("varchar(30)")
             .IsRequired();
-
-        builder.HasIndex(x => x.Phone)
-            .IsUnique();
 
         builder.Property(x => x.IsActive)
             .HasColumnType("boolean")
-            .HasDefaultValue(true)
             .IsRequired();
     }
 }

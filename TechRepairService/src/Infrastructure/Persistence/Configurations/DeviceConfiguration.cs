@@ -11,7 +11,11 @@ public class DeviceConfiguration : IEntityTypeConfiguration<Device>
     {
         builder.HasKey(x => x.Id);
 
+        builder.Property(x => x.Id)
+            .HasConversion(x => x.Value, x => new DeviceId(x));
+
         builder.Property(x => x.ClientId)
+            .HasConversion(x => x.Value, x => new ClientId(x))
             .IsRequired();
 
         builder.HasOne<Client>()

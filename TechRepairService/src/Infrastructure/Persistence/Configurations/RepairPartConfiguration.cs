@@ -11,27 +11,32 @@ public class RepairPartConfiguration : IEntityTypeConfiguration<RepairPart>
     {
         builder.HasKey(x => x.Id);
 
+        builder.Property(x => x.Id)
+            .HasConversion(x => x.Value, x => new RepairPartId(x));
+
         builder.Property(x => x.RepairOrderId)
-    .HasConversion(x => x.Value, x => new RepairOrderId(x))
-    .IsRequired();
+            .HasConversion(x => x.Value, x => new RepairOrderId(x))
+            .IsRequired();
 
         builder.HasOne<RepairOrder>()
             .WithMany()
             .HasForeignKey(x => x.RepairOrderId)
-            .HasPrincipalKey(x => x.Id)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.Property(x => x.PartName)
+        builder.Property(x => x.Name)
             .HasColumnType("varchar(150)")
             .IsRequired();
 
-        builder.Property(x => x.Cost)
-            .HasColumnType("numeric(10,2)")
+        builder.Property(x => x.PartNumber)
+            .HasColumnType("varchar(100)")
             .IsRequired();
 
         builder.Property(x => x.Quantity)
             .HasColumnType("integer")
-            .HasDefaultValue(1)
+            .IsRequired();
+
+        builder.Property(x => x.UnitPrice)
+            .HasColumnType("numeric(10,2)")
             .IsRequired();
     }
 }
