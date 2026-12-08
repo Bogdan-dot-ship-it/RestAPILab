@@ -2,18 +2,17 @@ namespace Domain.Clients;
 
 public class Client
 {
-    public Guid Id { get; }
+    public ClientId Id { get; }
     public string FullName { get; private set; }
     public string Phone { get; private set; }
-    public string? Email { get; private set; }
-    public DateTime CreatedAt { get; }
+    public string Email { get; private set; }
 
-    private Client(Guid id, string fullName, string phone, string? email, DateTime createdAt)
-        => (Id, FullName, Phone, Email, CreatedAt) = (id, fullName, phone, email, createdAt);
+    private Client(ClientId id, string fullName, string phone, string email)
+        => (Id, FullName, Phone, Email) = (id, fullName, phone, email);
 
-    public static Client New(Guid id, string fullName, string phone, string? email = null)
-        => new(id, fullName, phone, email, DateTime.UtcNow);
+    public static Client New(ClientId id, string fullName, string phone, string email)
+        => new(id, fullName, phone, email);
 
-    public void UpdateDetails(string fullName, string phone, string? email)
+    public void UpdateDetails(string fullName, string phone, string email)
         => (FullName, Phone, Email) = (fullName, phone, email);
 }
