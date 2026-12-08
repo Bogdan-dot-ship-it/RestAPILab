@@ -16,6 +16,22 @@ public class RepairOrderConfiguration : IEntityTypeConfiguration<RepairOrder>
         builder.Property(x => x.Id)
             .HasConversion(x => x.Value, x => new RepairOrderId(x));
 
+        builder.Property(x => x.Title)
+            .HasColumnType("varchar(255)")
+            .IsRequired();
+
+        builder.HasIndex(x => x.Title)
+            .IsUnique();
+
+        builder.Property(x => x.Description)
+            .HasColumnType("varchar(500)")
+            .IsRequired();
+
+        builder.OwnsOne(x => x.Attributes, nav =>
+        {
+            nav.ToJson();
+        });
+
         builder.Property(x => x.OrderNumber)
             .HasColumnType("varchar(50)")
             .IsRequired();
@@ -48,6 +64,19 @@ public class RepairOrderConfiguration : IEntityTypeConfiguration<RepairOrder>
             .HasConversion(new DateTimeUtcConverter())
             .HasDefaultValueSql("timezone('utc', now())")
             .IsRequired();
+
+        builder.Property(x => x.UpdatedAt)
+            .HasConversion(new DateTimeUtcConverter());
+
+        builder.Property(x => x.DeviceId)
+            .HasConversion(
+                x => x != null ? x.Value : (Guid?)null,
+                x => x != null ? new DeviceId(x.Value) : null);
+
+        builder.Property(x => x.TechnicianId)
+            .HasConversion(
+                x => x != null ? x.Value : (Guid?)null,
+                x => x != null ? new TechnicianId(x.Value) : null);
 
         builder.HasOne<Device>()
             .WithMany()
