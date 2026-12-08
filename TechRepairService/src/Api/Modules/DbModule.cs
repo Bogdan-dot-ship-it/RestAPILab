@@ -4,11 +4,10 @@ namespace Api.Modules;
 
 public static class DbModule
 {
-    public static async Task InitialiseDatabaseAsync(this WebApplication application)
+    public static async Task InitialiseDatabaseAsync(this WebApplication app)
     {
-        await using var scope = application.Services.CreateAsyncScope();
-        var initialiser = scope.ServiceProvider
-            .GetRequiredService<ApplicationDbContextInitialiser>();
+        using var scope = app.Services.CreateScope();
+        var initialiser = scope.ServiceProvider.GetRequiredService<ApplicationDbContextInitialiser>();
         await initialiser.InitialiseAsync();
     }
 }

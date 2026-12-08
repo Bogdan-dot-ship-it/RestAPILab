@@ -27,6 +27,8 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+await app.InitialiseDatabaseAsync();
+
 app.Run();
 
 public partial class Program { }

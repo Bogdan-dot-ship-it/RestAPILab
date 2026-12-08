@@ -1,4 +1,5 @@
 using Domain.RepairOrders;
+using Domain.RepairServiceTypes;
 
 namespace Application.RepairOrders.Exceptions;
 
@@ -9,10 +10,20 @@ public abstract class RepairOrderException(RepairOrderId repairOrderId, string m
 }
 
 public class RepairOrderAlreadyExistsException(RepairOrderId repairOrderId)
-    : RepairOrderException(repairOrderId, $"Repair order already exists with order number under id {repairOrderId}");
+    : RepairOrderException(repairOrderId, $"Repair order already exists under id {repairOrderId}");
 
 public class RepairOrderNotFoundException(RepairOrderId repairOrderId)
     : RepairOrderException(repairOrderId, $"Repair order not found under id {repairOrderId}");
+
+public class RepairOrderGroupsNotFoundException(
+    RepairOrderId repairOrderId,
+    IReadOnlyCollection<RepairServiceTypeId> missingGroupIds)
+    : RepairOrderException(
+        repairOrderId,
+        $"Service types not found: {string.Join(", ", missingGroupIds.Select(x => x.Value))}")
+{
+    public IReadOnlyCollection<RepairServiceTypeId> MissingGroupIds { get; } = missingGroupIds;
+}
 
 public class RepairOrderUnhandledException(RepairOrderId repairOrderId, Exception? innerException = null)
     : RepairOrderException(repairOrderId, $"Unhandled exception under id {repairOrderId}", innerException);

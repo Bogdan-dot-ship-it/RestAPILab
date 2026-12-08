@@ -106,7 +106,6 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.RepairOrders.RepairOrder", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 

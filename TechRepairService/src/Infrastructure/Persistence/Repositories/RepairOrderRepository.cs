@@ -1,6 +1,8 @@
 using Application.Common.Interfaces.Queries;
 using Application.Common.Interfaces.Repositories;
+using Domain.Devices;
 using Domain.RepairOrders;
+using Domain.Technicians;
 using LanguageExt;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,13 +14,27 @@ public class RepairOrderRepository(ApplicationDbContext context) : IRepairOrderR
     {
         return await context.RepairOrders
             .AsNoTracking()
+            .Include(x => x.Services)
+                .ThenInclude(x => x.RepairServiceType)
+            .Include(x => x.Attachments)
             .ToListAsync(cancellationToken);
     }
 
     public async Task<Option<RepairOrder>> GetById(RepairOrderId id, CancellationToken cancellationToken)
     {
         var entity = await context.RepairOrders
+            .Include(x => x.Services)
+                .ThenInclude(x => x.RepairServiceType)
+            .Include(x => x.Attachments)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        return entity ?? Option<RepairOrder>.None;
+    }
+
+    public async Task<Option<RepairOrder>> GetByTitle(string title, CancellationToken cancellationToken)
+    {
+        var entity = await context.RepairOrders
+            .FirstOrDefaultAsync(x => x.Title == title, cancellationToken);
 
         return entity ?? Option<RepairOrder>.None;
     }
@@ -54,8 +70,8 @@ public class RepairOrderRepository(ApplicationDbContext context) : IRepairOrderR
     public async Task<IReadOnlyList<RepairOrder>> Filter(
         string? orderNumber,
         string? deviceModel,
-        Guid? deviceId,
-        Guid? technicianId,
+        DeviceId? deviceId,
+        TechnicianId? technicianId,
         decimal? costFrom,
         decimal? costTo,
         bool? isUrgent,
@@ -66,7 +82,10 @@ public class RepairOrderRepository(ApplicationDbContext context) : IRepairOrderR
         DateTime? createdAtTo,
         CancellationToken cancellationToken)
     {
-        IQueryable<RepairOrder> query = context.RepairOrders.AsNoTracking();
+        IQueryable<RepairOrder> query = context.RepairOrders
+            .AsNoTracking()
+            .Include(x => x.Services)
+                .ThenInclude(x => x.RepairServiceType);
 
         if (!string.IsNullOrWhiteSpace(orderNumber))
             query = query.Where(x => EF.Functions.ILike(x.OrderNumber, $"%{orderNumber}%"));
@@ -74,11 +93,11 @@ public class RepairOrderRepository(ApplicationDbContext context) : IRepairOrderR
         if (!string.IsNullOrWhiteSpace(deviceModel))
             query = query.Where(x => EF.Functions.ILike(x.DeviceModel, $"%{deviceModel}%"));
 
-        if (deviceId.HasValue)
-            query = query.Where(x => x.DeviceId == deviceId.Value);
+        if (deviceId is not null)
+            query = query.Where(x => x.DeviceId == deviceId);
 
-        if (technicianId.HasValue)
-            query = query.Where(x => x.TechnicianId == technicianId.Value);
+        if (technicianId is not null)
+            query = query.Where(x => x.TechnicianId == technicianId);
 
         if (costFrom.HasValue)
             query = query.Where(x => x.EstimatedCost >= costFrom.Value);

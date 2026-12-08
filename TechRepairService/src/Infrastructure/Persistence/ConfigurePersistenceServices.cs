@@ -35,5 +35,11 @@ public static class ConfigurePersistenceServices
             provider.GetRequiredService<RepairOrderRepository>());
         services.AddScoped<IRepairOrderQueries>(provider =>
             provider.GetRequiredService<RepairOrderRepository>());
+
+        services.AddScoped<RepairServiceTypeRepository>();
+        services.AddScoped<IRepairServiceTypeRepository>(provider => provider.GetRequiredService<RepairServiceTypeRepository>());
+        services.AddScoped<IRepairServiceTypeQueries>(provider => provider.GetRequiredService<RepairServiceTypeRepository>());
+
+        services.AddScoped<IRepairAttachmentRepository, RepairAttachmentRepository>();
     }
 }

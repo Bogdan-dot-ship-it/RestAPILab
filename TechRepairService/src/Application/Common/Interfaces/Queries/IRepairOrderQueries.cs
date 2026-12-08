@@ -1,4 +1,6 @@
+using Domain.Devices;
 using Domain.RepairOrders;
+using Domain.Technicians;
 using LanguageExt;
 
 namespace Application.Common.Interfaces.Queries;
@@ -11,8 +13,8 @@ public interface IRepairOrderQueries
     Task<IReadOnlyList<RepairOrder>> Filter(
         string? orderNumber,
         string? deviceModel,
-        Guid? deviceId,
-        Guid? technicianId,
+        DeviceId? deviceId,
+        TechnicianId? technicianId,
         decimal? costFrom,
         decimal? costTo,
         bool? isUrgent,

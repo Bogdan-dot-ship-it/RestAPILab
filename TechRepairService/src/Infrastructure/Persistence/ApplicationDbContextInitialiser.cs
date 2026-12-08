@@ -3,19 +3,19 @@ using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Persistence;
 
-public sealed class ApplicationDbContextInitialiser(
+public class ApplicationDbContextInitialiser(
     ILogger<ApplicationDbContextInitialiser> logger,
-    ApplicationDbContext dbContext)
+    ApplicationDbContext context)
 {
     public async Task InitialiseAsync()
     {
         try
         {
-            await dbContext.Database.MigrateAsync();
+            await context.Database.MigrateAsync();
         }
-        catch (Exception exception)
+        catch (Exception ex)
         {
-            logger.LogError(exception, "An error occurred while migrating the database.");
+            logger.LogError(ex, "An error occurred while initialising the database.");
             throw;
         }
     }

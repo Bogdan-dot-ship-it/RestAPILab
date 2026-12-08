@@ -9,6 +9,22 @@ public class UpdateRepairOrderCommandValidator : AbstractValidator<UpdateRepairO
         RuleFor(x => x.Id)
             .NotEmpty();
 
+        RuleFor(x => x.Title)
+            .NotEmpty()
+            .MinimumLength(3)
+            .MaximumLength(255);
+
+        RuleFor(x => x.Description)
+            .NotEmpty()
+            .MinimumLength(3)
+            .MaximumLength(500);
+
+        RuleFor(x => x.ServiceTypeIds)
+            .NotEmpty();
+
+        RuleForEach(x => x.ServiceTypeIds)
+            .NotEmpty();
+
         RuleFor(x => x.OrderNumber)
             .NotEmpty()
             .MaximumLength(50);
@@ -18,13 +34,6 @@ public class UpdateRepairOrderCommandValidator : AbstractValidator<UpdateRepairO
             .MaximumLength(255);
 
         RuleFor(x => x.EstimatedCost)
-            .GreaterThanOrEqualTo(0)
-            .PrecisionScale(10, 2, false);
-
-        RuleFor(x => x.Status)
-            .IsInEnum();
-
-        RuleFor(x => x.EstimatedCompletionDate)
-            .NotEmpty();
+            .GreaterThanOrEqualTo(0);
     }
 }
