@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Testcontainers.PostgreSql;
 using Tests.Common.TestDoubles;
 using Xunit;
@@ -24,6 +25,12 @@ public class IntegrationTestWebFactory : WebApplicationFactory<Program>, IAsyncL
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.ConfigureLogging(logging =>
+        {
+            logging.ClearProviders();
+            logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+        });
+
         builder.ConfigureTestServices(services =>
         {
             services.RemoveServiceByType(typeof(DbContextOptions<ApplicationDbContext>));

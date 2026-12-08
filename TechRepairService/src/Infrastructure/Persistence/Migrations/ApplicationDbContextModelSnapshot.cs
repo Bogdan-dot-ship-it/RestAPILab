@@ -367,9 +367,7 @@ namespace Infrastructure.Persistence.Migrations
 
                             b1.ToTable("repair_orders");
 
-                            b1
-                                .ToJson("attributes")
-                                .HasColumnType("jsonb");
+                            b1.ToJson("attributes");
 
                             b1.WithOwner()
                                 .HasForeignKey("RepairOrderId")

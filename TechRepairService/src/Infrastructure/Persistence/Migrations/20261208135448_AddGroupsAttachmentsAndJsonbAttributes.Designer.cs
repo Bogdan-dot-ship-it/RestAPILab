@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261208120159_AddGroupsAttachmentsAndJsonbAttributes")]
+    [Migration("20261208135448_AddGroupsAttachmentsAndJsonbAttributes")]
     partial class AddGroupsAttachmentsAndJsonbAttributes
     {
         /// <inheritdoc />
@@ -370,9 +370,7 @@ namespace Infrastructure.Persistence.Migrations
 
                             b1.ToTable("repair_orders");
 
-                            b1
-                                .ToJson("attributes")
-                                .HasColumnType("jsonb");
+                            b1.ToJson("attributes");
 
                             b1.WithOwner()
                                 .HasForeignKey("RepairOrderId")
