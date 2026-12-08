@@ -25,18 +25,12 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.Clients.Client", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("timezone('utc', now())");
-
                     b.Property<string>("Email")
-                        .HasColumnType("varchar(100)")
+                        .IsRequired()
+                        .HasColumnType("varchar(150)")
                         .HasColumnName("email");
 
                     b.Property<string>("FullName")
@@ -46,15 +40,15 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Phone")
                         .IsRequired()
-                        .HasColumnType("varchar(20)")
+                        .HasColumnType("varchar(30)")
                         .HasColumnName("phone");
 
                     b.HasKey("Id")
                         .HasName("pk_clients");
 
-                    b.HasIndex("Phone")
+                    b.HasIndex("Email")
                         .IsUnique()
-                        .HasDatabaseName("ix_clients_phone");
+                        .HasDatabaseName("ix_clients_email");
 
                     b.ToTable("clients", (string)null);
                 });
@@ -62,7 +56,6 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.Devices.Device", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -103,6 +96,30 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("devices", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.RepairAttachments.RepairAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("OriginalName")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("original_name");
+
+                    b.Property<Guid>("RepairOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("repair_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_repair_attachments");
+
+                    b.HasIndex("RepairOrderId")
+                        .HasDatabaseName("ix_repair_attachments_repair_order_id");
+
+                    b.ToTable("repair_attachments", (string)null);
+                });
+
             modelBuilder.Entity("Domain.RepairOrders.RepairOrder", b =>
                 {
                     b.Property<Guid>("Id")
@@ -114,6 +131,11 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("description");
 
                     b.Property<Guid?>("DeviceId")
                         .HasColumnType("uuid")
@@ -150,6 +172,15 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("technician_id");
 
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
                     b.HasKey("Id")
                         .HasName("pk_repair_orders");
 
@@ -163,34 +194,59 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasIndex("TechnicianId")
                         .HasDatabaseName("ix_repair_orders_technician_id");
 
+                    b.HasIndex("Title")
+                        .IsUnique()
+                        .HasDatabaseName("ix_repair_orders_title");
+
                     b.ToTable("repair_orders", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.RepairOrders.RepairOrderService", b =>
+                {
+                    b.Property<Guid>("RepairOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("repair_order_id");
+
+                    b.Property<Guid>("RepairServiceTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("repair_service_type_id");
+
+                    b.HasKey("RepairOrderId", "RepairServiceTypeId")
+                        .HasName("pk_repair_order_services");
+
+                    b.HasIndex("RepairServiceTypeId")
+                        .HasDatabaseName("ix_repair_order_services_repair_service_type_id");
+
+                    b.ToTable("repair_order_services", (string)null);
                 });
 
             modelBuilder.Entity("Domain.RepairParts.RepairPart", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<decimal>("Cost")
-                        .HasColumnType("numeric(10,2)")
-                        .HasColumnName("cost");
-
-                    b.Property<string>("PartName")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("varchar(150)")
-                        .HasColumnName("part_name");
+                        .HasColumnName("name");
+
+                    b.Property<string>("PartNumber")
+                        .IsRequired()
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("part_number");
 
                     b.Property<int>("Quantity")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(1)
                         .HasColumnName("quantity");
 
                     b.Property<Guid>("RepairOrderId")
                         .HasColumnType("uuid")
                         .HasColumnName("repair_order_id");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("unit_price");
 
                     b.HasKey("Id")
                         .HasName("pk_repair_parts");
@@ -201,10 +257,36 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("repair_parts", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.RepairServiceTypes.RepairServiceType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_repair_service_types");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_repair_service_types_name");
+
+                    b.ToTable("repair_service_types", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Technicians.Technician", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -214,27 +296,21 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnName("full_name");
 
                     b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
-                        .HasDefaultValue(true)
                         .HasColumnName("is_active");
 
                     b.Property<string>("Phone")
                         .IsRequired()
-                        .HasColumnType("varchar(20)")
+                        .HasColumnType("varchar(30)")
                         .HasColumnName("phone");
 
                     b.Property<string>("Specialization")
                         .IsRequired()
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("varchar(150)")
                         .HasColumnName("specialization");
 
                     b.HasKey("Id")
                         .HasName("pk_technicians");
-
-                    b.HasIndex("Phone")
-                        .IsUnique()
-                        .HasDatabaseName("ix_technicians_phone");
 
                     b.ToTable("technicians", (string)null);
                 });
@@ -247,6 +323,18 @@ namespace Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_devices_clients_client_id");
+                });
+
+            modelBuilder.Entity("Domain.RepairAttachments.RepairAttachment", b =>
+                {
+                    b.HasOne("Domain.RepairOrders.RepairOrder", "RepairOrder")
+                        .WithMany("Attachments")
+                        .HasForeignKey("RepairOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_repair_attachments_repair_orders_repair_order_id");
+
+                    b.Navigation("RepairOrder");
                 });
 
             modelBuilder.Entity("Domain.RepairOrders.RepairOrder", b =>
@@ -262,6 +350,55 @@ namespace Infrastructure.Persistence.Migrations
                         .HasForeignKey("TechnicianId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_repair_orders_technicians_technician_id");
+
+                    b.OwnsOne("Domain.RepairOrders.RepairDiagnostics", "Attributes", b1 =>
+                        {
+                            b1.Property<Guid>("RepairOrderId");
+
+                            b1.Property<int?>("BatteryHealthPercent");
+
+                            b1.Property<bool?>("HasWaterDamage");
+
+                            b1.Property<string>("VisualConditionNotes");
+
+                            b1.Property<string>("WarrantySerial");
+
+                            b1.HasKey("RepairOrderId");
+
+                            b1.ToTable("repair_orders");
+
+                            b1
+                                .ToJson("attributes")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RepairOrderId")
+                                .HasConstraintName("fk_repair_orders_repair_orders_id");
+                        });
+
+                    b.Navigation("Attributes")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.RepairOrders.RepairOrderService", b =>
+                {
+                    b.HasOne("Domain.RepairOrders.RepairOrder", "RepairOrder")
+                        .WithMany("Services")
+                        .HasForeignKey("RepairOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_repair_order_services_repair_orders_repair_order_id");
+
+                    b.HasOne("Domain.RepairServiceTypes.RepairServiceType", "RepairServiceType")
+                        .WithMany("RepairOrderServices")
+                        .HasForeignKey("RepairServiceTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_repair_order_services_repair_service_types_repair_service_t");
+
+                    b.Navigation("RepairOrder");
+
+                    b.Navigation("RepairServiceType");
                 });
 
             modelBuilder.Entity("Domain.RepairParts.RepairPart", b =>
@@ -272,6 +409,18 @@ namespace Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_repair_parts_repair_orders_repair_order_id");
+                });
+
+            modelBuilder.Entity("Domain.RepairOrders.RepairOrder", b =>
+                {
+                    b.Navigation("Attachments");
+
+                    b.Navigation("Services");
+                });
+
+            modelBuilder.Entity("Domain.RepairServiceTypes.RepairServiceType", b =>
+                {
+                    b.Navigation("RepairOrderServices");
                 });
 #pragma warning restore 612, 618
         }

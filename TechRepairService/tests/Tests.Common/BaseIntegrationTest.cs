@@ -1,94 +1,88 @@
-using System.Net.Http.Headers;
 using Domain.Clients;
 using Domain.Devices;
 using Domain.Technicians;
 using Infrastructure.Persistence;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Tests.Common.TestDoubles;
 using Tests.Data;
 using Xunit;
 
 namespace Tests.Common;
 
-public abstract class BaseIntegrationTest : IClassFixture<IntegrationTestWebFactory>, IDisposable
+[Collection("IntegrationTests")]
+public abstract class BaseIntegrationTest : IAsyncLifetime
 {
     private readonly IServiceScope _scope;
-    protected readonly ApplicationDbContext Context;
     protected readonly HttpClient Client;
+    protected readonly ApplicationDbContext Context;
+    protected readonly InMemoryEmailSendingService EmailService;
 
     protected BaseIntegrationTest(IntegrationTestWebFactory factory)
     {
         _scope = factory.Services.CreateScope();
+        Client = factory.CreateClient();
         Context = _scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
-        Client = factory.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            AllowAutoRedirect = false
-        });
-        Client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue(TestAuthHandler.AuthenticationScheme);
+        EmailService = factory.EmailService;
     }
 
-    protected async Task SeedBaseEntitiesAsync()
+    public virtual async Task InitializeAsync()
     {
-        var clientId = Guid.NewGuid();
+        EmailService.Clear();
+
         var client = Domain.Clients.Client.New(
-            clientId,
-            "Тестовий Клієнт",
+            RepairOrdersTestData.DefaultClientId,
+            "Test Client",
             "+380991112233",
-            "test.client@example.com");
+            "client@test.local");
 
         var firstDevice = Device.New(
             RepairOrdersTestData.FirstDeviceId,
-            clientId,
+            RepairOrdersTestData.DefaultClientId,
             "Apple",
             "iPhone 15 Pro",
-            "SN-TEST-0001",
+            "SN-DEV-001",
             "Smartphone");
 
         var secondDevice = Device.New(
             RepairOrdersTestData.SecondDeviceId,
-            clientId,
-            "Samsung",
-            "Galaxy S24",
-            "SN-TEST-0002",
-            "Smartphone");
+            RepairOrdersTestData.DefaultClientId,
+            "Apple",
+            "MacBook Air M2",
+            "SN-DEV-002",
+            "Laptop");
 
-        var firstTechnician = Technician.New(
+        var firstTech = Technician.New(
             RepairOrdersTestData.FirstTechnicianId,
-            "Олександр Коваль",
-            "Laptops & Phones",
+            "Ivan Master",
+            "Microsoldering",
             "+380992223344");
 
-        var secondTechnician = Technician.New(
+        var secondTech = Technician.New(
             RepairOrdersTestData.SecondTechnicianId,
-            "Дмитро Мельник",
-            "Consoles & PC",
+            "Petro Fix",
+            "Laptops",
             "+380993334455");
 
         await Context.Clients.AddAsync(client);
         await Context.Devices.AddRangeAsync(firstDevice, secondDevice);
-        await Context.Technicians.AddRangeAsync(firstTechnician, secondTechnician);
+        await Context.Technicians.AddRangeAsync(firstTech, secondTech);
         await Context.SaveChangesAsync();
-        Context.ChangeTracker.Clear();
     }
 
-    protected async Task CleanupDatabaseAsync()
+    public virtual async Task DisposeAsync()
     {
-        // Порядок видалення важливий, оскільки у RepairOrder -> Device стоїть DeleteBehavior.Restrict
-        Context.RepairOrders.RemoveRange(Context.RepairOrders);
-        await Context.SaveChangesAsync();
+        Context.ChangeTracker.Clear();
 
+        Context.RepairAttachments.RemoveRange(Context.RepairAttachments);
+        Context.RepairOrderServices.RemoveRange(Context.RepairOrderServices);
+        Context.RepairParts.RemoveRange(Context.RepairParts);
+        Context.RepairOrders.RemoveRange(Context.RepairOrders);
+        Context.RepairServiceTypes.RemoveRange(Context.RepairServiceTypes);
         Context.Devices.RemoveRange(Context.Devices);
         Context.Technicians.RemoveRange(Context.Technicians);
         Context.Clients.RemoveRange(Context.Clients);
-        await Context.SaveChangesAsync();
-        Context.ChangeTracker.Clear();
-    }
 
-    public void Dispose()
-    {
+        await Context.SaveChangesAsync();
         _scope.Dispose();
-        Client.Dispose();
     }
 }

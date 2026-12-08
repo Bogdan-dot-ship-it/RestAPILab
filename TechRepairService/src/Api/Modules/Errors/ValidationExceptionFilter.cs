@@ -8,16 +8,24 @@ public class ValidationExceptionFilter : IExceptionFilter
 {
     public void OnException(ExceptionContext context)
     {
-        if (context.Exception is not ValidationException exception)
+        if (context.Exception is not ValidationException validationException)
         {
             return;
         }
 
-        var errors = exception.Errors
-            .GroupBy(x => x.PropertyName)
-            .ToDictionary(x => x.Key, x => x.Select(e => e.ErrorMessage).ToArray());
+        var errors = validationException.Errors
+            .GroupBy(e => e.PropertyName)
+            .ToDictionary(
+                g => g.Key,
+                g => g.Select(e => e.ErrorMessage).ToArray());
 
-        context.Result = new BadRequestObjectResult(new ValidationProblemDetails(errors));
+        var problemDetails = new ValidationProblemDetails(errors)
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = "Validation failed"
+        };
+
+        context.Result = new BadRequestObjectResult(problemDetails);
         context.ExceptionHandled = true;
     }
 }

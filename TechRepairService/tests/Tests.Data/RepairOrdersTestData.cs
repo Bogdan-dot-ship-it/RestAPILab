@@ -1,56 +1,76 @@
+using Domain.Clients;
+using Domain.Devices;
 using Domain.RepairOrders;
+using Domain.Technicians;
 
 namespace Tests.Data;
 
 public static class RepairOrdersTestData
 {
-    public static readonly Guid FirstDeviceId = Guid.Parse("11111111-1111-1111-1111-111111111111");
-    public static readonly Guid SecondDeviceId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    public static readonly ClientId DefaultClientId = new(Guid.Parse("11111111-1111-1111-1111-111111111111"));
+    public static readonly DeviceId FirstDeviceId = new(Guid.Parse("22222222-2222-2222-2222-222222222221"));
+    public static readonly DeviceId SecondDeviceId = new(Guid.Parse("22222222-2222-2222-2222-222222222222"));
+    public static readonly TechnicianId FirstTechnicianId = new(Guid.Parse("33333333-3333-3333-3333-333333333331"));
+    public static readonly TechnicianId SecondTechnicianId = new(Guid.Parse("33333333-3333-3333-3333-333333333332"));
 
-    public static readonly Guid FirstTechnicianId = Guid.Parse("33333333-3333-3333-3333-333333333333");
-    public static readonly Guid SecondTechnicianId = Guid.Parse("44444444-4444-4444-4444-444444444444");
+    public static RepairOrder FirstTestRepairOrder(
+        DeviceId? deviceId = null,
+        TechnicianId? technicianId = null)
+        => RepairOrder.New(
+            id: RepairOrderId.New(),
+            title: "iPhone 15 Pro Screen Replacement",
+            description: "Cracked OLED display assembly replacement and TrueTone calibration.",
+            orderNumber: "ORD-2026-001",
+            deviceModel: "iPhone 15 Pro",
+            estimatedCost: 12500.00m,
+            isUrgent: true,
+            status: RepairStatus.Received,
+            estimatedCompletionDate: DateTime.UtcNow.AddDays(3),
+            attributes: new RepairDiagnostics(
+                BatteryHealthPercent: 89,
+                HasWaterDamage: false,
+                VisualConditionNotes: "Slight scratches on frame",
+                WarrantySerial: "SN-IP15P-8841"),
+            deviceId: deviceId ?? FirstDeviceId,
+            technicianId: technicianId ?? FirstTechnicianId);
 
-    public static RepairOrder FirstOrder() => RepairOrder.New(
-        RepairOrderId.New(),
-        "ORD-1001",
-        "Apple iPhone 15 Pro",
-        2500.00m,
-        isUrgent: true,
-        RepairStatus.Received,
-        new DateTime(2026, 2, 10, 12, 0, 0, DateTimeKind.Utc),
-        deviceId: FirstDeviceId,
-        technicianId: FirstTechnicianId);
+    public static RepairOrder SecondTestRepairOrder(
+        DeviceId? deviceId = null,
+        TechnicianId? technicianId = null)
+        => RepairOrder.New(
+            id: RepairOrderId.New(),
+            title: "MacBook Air M2 Thermal Maintenance",
+            description: "Full dust cleaning, thermal paste replacement and battery diagnostics.",
+            orderNumber: "ORD-2026-002",
+            deviceModel: "MacBook Air M2",
+            estimatedCost: 2800.00m,
+            isUrgent: false,
+            status: RepairStatus.InProgress,
+            estimatedCompletionDate: DateTime.UtcNow.AddDays(5),
+            attributes: new RepairDiagnostics(
+                BatteryHealthPercent: 94,
+                HasWaterDamage: false,
+                VisualConditionNotes: "Clean body",
+                WarrantySerial: "SN-MBA-3310"),
+            deviceId: deviceId ?? SecondDeviceId,
+            technicianId: technicianId ?? SecondTechnicianId);
 
-    public static RepairOrder SecondOrder() => RepairOrder.New(
-        RepairOrderId.New(),
-        "ORD-2002",
-        "Asus ROG Strix G15",
-        6800.50m,
-        isUrgent: false,
-        RepairStatus.InProgress,
-        new DateTime(2026, 3, 15, 14, 0, 0, DateTimeKind.Utc),
-        deviceId: SecondDeviceId,
-        technicianId: SecondTechnicianId);
-
-    public static RepairOrder ThirdOrder() => RepairOrder.New(
-        RepairOrderId.New(),
-        "ORD-3003",
-        "Apple MacBook Air M2",
-        4200.00m,
-        isUrgent: false,
-        RepairStatus.Completed,
-        new DateTime(2026, 4, 20, 16, 0, 0, DateTimeKind.Utc),
-        deviceId: FirstDeviceId,
-        technicianId: SecondTechnicianId);
-
-    public static RepairOrder FourthOrder() => RepairOrder.New(
-        RepairOrderId.New(),
-        "ORD-4004",
-        "Samsung Galaxy S24 Ultra",
-        1200.00m,
-        isUrgent: true,
-        RepairStatus.Cancelled,
-        new DateTime(2026, 5, 25, 18, 0, 0, DateTimeKind.Utc),
-        deviceId: SecondDeviceId,
-        technicianId: FirstTechnicianId);
+    public static RepairOrder ExtraTestRepairOrder(
+        string orderNumber,
+        string title,
+        DeviceId? deviceId = null,
+        TechnicianId? technicianId = null)
+        => RepairOrder.New(
+            id: RepairOrderId.New(),
+            title: title,
+            description: "Standard hardware diagnostics and component verification.",
+            orderNumber: orderNumber,
+            deviceModel: "Samsung Galaxy S24",
+            estimatedCost: 4500.00m,
+            isUrgent: false,
+            status: RepairStatus.Received,
+            estimatedCompletionDate: DateTime.UtcNow.AddDays(2),
+            attributes: RepairDiagnostics.Empty(),
+            deviceId: deviceId,
+            technicianId: technicianId);
 }

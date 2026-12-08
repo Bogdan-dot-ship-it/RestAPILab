@@ -3,7 +3,9 @@ using Api.Dtos.RepairOrders;
 using Api.Modules.Errors;
 using Application.Common.Interfaces.Queries;
 using Application.RepairOrders.Commands;
+using Domain.Devices;
 using Domain.RepairOrders;
+using Domain.Technicians;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -39,6 +41,10 @@ public class RepairOrdersController(
     {
         var command = new CreateRepairOrderCommand
         {
+            Title = request.Title,
+            Description = request.Description,
+            ServiceTypeIds = request.ServiceTypeIds,
+            Attributes = request.Attributes?.ToDomainModel(),
             OrderNumber = request.OrderNumber,
             DeviceModel = request.DeviceModel,
             EstimatedCost = request.EstimatedCost,
@@ -56,15 +62,31 @@ public class RepairOrdersController(
             e => e.ToObjectResult());
     }
 
+    [HttpPut]
+    public async Task<ActionResult<RepairOrderDto>> UpdateRepairOrderBody(
+        [FromBody] UpdateRepairOrderDto request,
+        CancellationToken cancellationToken)
+        => await ExecuteUpdate(request.Id, request, cancellationToken);
+
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<RepairOrderDto>> UpdateRepairOrder(
         Guid id,
         [FromBody] UpdateRepairOrderDto request,
         CancellationToken cancellationToken)
+        => await ExecuteUpdate(id, request, cancellationToken);
+
+    private async Task<ActionResult<RepairOrderDto>> ExecuteUpdate(
+        Guid id,
+        UpdateRepairOrderDto request,
+        CancellationToken cancellationToken)
     {
         var command = new UpdateRepairOrderCommand
         {
             Id = id,
+            Title = request.Title,
+            Description = request.Description,
+            ServiceTypeIds = request.ServiceTypeIds,
+            Attributes = request.Attributes?.ToDomainModel(),
             OrderNumber = request.OrderNumber,
             DeviceModel = request.DeviceModel,
             EstimatedCost = request.EstimatedCost,
@@ -93,6 +115,35 @@ public class RepairOrdersController(
             e => e.ToObjectResult());
     }
 
+    [HttpPost("{id:guid}/images")]
+    public async Task<ActionResult<RepairAttachmentDto>> UploadImage(
+        Guid id,
+        IFormFile? file,
+        CancellationToken cancellationToken)
+    {
+        if (file is null || file.Length == 0)
+        {
+            return BadRequest(new ValidationProblemDetails(new Dictionary<string, string[]>
+            {
+                ["file"] = ["File is required and cannot be empty."]
+            }));
+        }
+
+        await using var stream = file.OpenReadStream();
+        var command = new UploadRepairOrderAttachmentCommand
+        {
+            RepairOrderId = id,
+            OriginalName = file.FileName,
+            FileStream = stream
+        };
+
+        var result = await sender.Send(command, cancellationToken);
+
+        return result.Match<ActionResult<RepairAttachmentDto>>(
+            att => Created($"/repair-orders/{id}/images/{att.Id.Value}", RepairAttachmentDto.FromDomainModel(att)),
+            e => e.ToObjectResult());
+    }
+
     [HttpPost("filter")]
     public async Task<ActionResult<IReadOnlyList<RepairOrderDto>>> Filter(
         [FromBody] SearchRepairOrderDto dto,
@@ -101,8 +152,8 @@ public class RepairOrdersController(
         var orders = await repairOrderQueries.Filter(
             dto.OrderNumber,
             dto.DeviceModel,
-            dto.DeviceId,
-            dto.TechnicianId,
+            dto.DeviceId.HasValue ? new DeviceId(dto.DeviceId.Value) : null,
+            dto.TechnicianId.HasValue ? new TechnicianId(dto.TechnicianId.Value) : null,
             dto.CostFrom,
             dto.CostTo,
             dto.IsUrgent,

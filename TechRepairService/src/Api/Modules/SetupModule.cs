@@ -1,12 +1,15 @@
 using Api.Modules.Errors;
-using Microsoft.Extensions.DependencyInjection;
+using Api.Settings;
 
 namespace Api.Modules;
 
 public static class SetupModule
 {
-    public static void SetupServices(this IServiceCollection services)
+    public static void SetupServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.Configure<ApplicationSettings>(
+            configuration.GetSection(ApplicationSettings.SectionName));
+
         services.AddControllers(options =>
             options.Filters.Add<ValidationExceptionFilter>());
 

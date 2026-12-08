@@ -4,7 +4,7 @@ using Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.SetupServices();
+builder.Services.SetupServices(builder.Configuration);
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
@@ -26,8 +26,6 @@ app.UseCors();
 app.UseAuthorization();
 
 app.MapControllers();
-
-await app.InitialiseDatabaseAsync();
 
 app.Run();
 
